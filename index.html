@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mèo Câu Pokémon Chill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vang:#ffd685; --vang-nhat:#fff2db; --den:#120f1c;
+    --vien:rgba(255,232,198,.24);
+    --kinh:rgba(24,19,38,.46);
+    --kinh-dam:rgba(19,15,31,.72);
+    --kinh-o:rgba(255,244,230,.07);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; background:#0e0b18; color:var(--vang-nhat); overflow:hidden;
+    font-family:"Nunito","Varela Round","Segoe UI",ui-rounded,sans-serif; user-select:none; }
+  body { display:flex; align-items:center; justify-content:center; }
+  #khung { position:relative; width:min(100vw,177.78vh); aspect-ratio:16/9; border-radius:18px; overflow:hidden;
+    box-shadow:0 18px 50px rgba(6,4,16,.55); }
+  canvas#game { width:100%; height:100%; display:block; cursor:default; }
+  .thanh { position:absolute; top:10px; left:10px; right:10px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; z-index:15; }
+  .the, button {
+    background:var(--kinh); border:1px solid var(--vien); border-radius:18px;
+    backdrop-filter:blur(14px) saturate(1.25); -webkit-backdrop-filter:blur(14px) saturate(1.25);
+    box-shadow:0 4px 18px rgba(8,6,18,.26);
+    transition:background .22s ease, color .22s ease, transform .18s ease, border-color .22s ease;
+  }
+  .the { padding:5px 11px; font-size:12.5px; display:inline-flex; align-items:center; gap:6px; color:var(--vang-nhat); }
+  .tienDoThe { gap:7px; }
+  .iconCa { display:inline-flex; align-items:center; color:#ffd685; }
+  .thanhTienDo { width:76px; height:10px; border-radius:999px; background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,232,198,.18); overflow:hidden; }
+  .lapDay { height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#ff9a76,#ffd27d,#8ce7c7);
+    transition:width .45s cubic-bezier(.22,1,.36,1); }
+  #nutPha { cursor:pointer; }
+  #nutPha:hover { border-color:rgba(255,214,133,.55); transform:translateY(-1px); }
+  .day { flex:1; }
+  button { color:var(--vang); padding:5px 11px; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+  button:hover { background:rgba(255,214,133,.88); color:#1a1426; transform:translateY(-1px); }
+  button:active { transform:translateY(0); }
+  .bangKinh {
+    position:absolute; background:var(--kinh-dam); border:1px solid var(--vien);
+    border-radius:18px; padding:18px; display:flex; flex-direction:column; gap:12px; z-index:20;
+    backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3);
+    box-shadow:0 16px 48px rgba(6,4,18,.48);
+    opacity:0; visibility:hidden; transform:translateY(10px) scale(.985); pointer-events:none;
+    transition:opacity .26s ease, transform .26s cubic-bezier(.22,1,.36,1), visibility .26s;
+  }
+  .bangKinh.mo { opacity:1; visibility:visible; transform:translateY(0) scale(1); pointer-events:auto; }
+  #bang { inset:6% 8%; }
+  .dau { display:flex; align-items:center; gap:10px; }
+  .dau h2 { flex:1; color:var(--vang); font-size:20px; font-weight:800; }
+  #ds { overflow-y:auto; flex:1; scrollbar-color:var(--vien) transparent; padding-right:4px; }
+  #ds h3 { font-size:14px; margin:10px 0 6px; font-weight:800; }
+  .luoi { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:9px; }
+  .o { border:1px solid rgba(255,232,198,.16); border-radius:15px; padding:8px 6px; text-align:center; font-size:12px;
+    background:var(--kinh-o); transition:transform .18s ease, border-color .18s ease; }
+  .o:hover { transform:translateY(-2px); border-color:rgba(255,214,133,.4); }
+  .o img { width:64px; height:64px; object-fit:contain; display:block; margin:0 auto 2px; }
+  .o img.bong { filter:brightness(0) invert(.16) sepia(.3) saturate(2); opacity:.72; }
+  .o b { display:block; font-weight:700; }
+  .o small { color:#d2be9d; }
+  #bangNV { inset:10% 22%; overflow-y:auto; }
+  #bangNhac { inset:8% 15%; overflow-y:auto; }
+  #dsNhacInput { width:100%; min-height:110px; background:rgba(14,11,24,.55); color:var(--vang-nhat); border:1px solid var(--vien);
+    border-radius:15px; padding:10px 12px; font:13px/1.45 Consolas,monospace; resize:vertical; outline:none; }
+  #dsNhacInput:focus { border-color:var(--vang); }
+  .hangNhac { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:13px; }
+  #loiNhac { color:#ffab91; font-size:13px; min-height:18px; }
+  #hangDoiNhac { flex:1; min-height:90px; max-height:180px; overflow-y:auto; border:1px solid rgba(255,232,198,.16);
+    border-radius:15px; background:rgba(14,11,24,.42); padding:6px; display:flex; flex-direction:column; gap:4px;
+    scrollbar-color:var(--vien) transparent; }
+  .bai { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:11px; cursor:pointer; font-size:13px; }
+  .bai:hover { background:rgba(255,232,198,.1); }
+  .bai.dang { background:rgba(255,214,133,.18); border:1px solid rgba(255,214,133,.4); color:var(--vang); font-weight:700; }
+  .bai small { color:#cbb898; margin-left:auto; font-weight:400; }
+  #hopNhac {
+    position:absolute; top:54px; right:12px; width:232px; background:var(--kinh); border:1px solid var(--vien);
+    border-radius:18px; padding:10px; display:flex; flex-direction:column; gap:7px; z-index:12;
+    backdrop-filter:blur(16px) saturate(1.3); -webkit-backdrop-filter:blur(16px) saturate(1.3);
+    box-shadow:0 10px 30px rgba(8,6,18,.32);
+    opacity:0; visibility:hidden; transform:translateY(-6px) scale(.97); pointer-events:none;
+    transition:opacity .26s ease, transform .26s ease, visibility .26s;
+  }
+  #hopNhac.hien { opacity:1; visibility:visible; transform:translateY(0) scale(1); pointer-events:auto; }
+  .dauHopNhac { display:flex; align-items:center; gap:6px; font-size:12px; }
+  #tenBaiHienTai { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--vang); font-weight:700; }
+  #hopNhac button { padding:5px 8px; font-size:12px; border-radius:14px; background:rgba(255,244,230,.08); }
+  #hopNhac button:hover { background:rgba(255,214,133,.88); color:#1a1426; }
+  #khungYT { width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:rgba(0,0,0,.55); transition:height .18s ease, opacity .18s ease; }
+  #hopNhac.thuGon #khungYT { height:0; aspect-ratio:auto; opacity:0; pointer-events:none; }
+  #khungYT iframe { width:100%; height:100%; border:0; display:block; }
+  .dieuKhienNhac { display:flex; gap:5px; justify-content:space-between; }
+  .dieuKhienNhac button { flex:1; }
+  #khungTha { flex:1; min-height:160px; border:2px dashed var(--vien); border-radius:16px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:6px; cursor:pointer; text-align:center; padding:10px; font-size:14px;
+    background:rgba(255,244,230,.04); }
+  #khungTha:hover, #khungTha:focus-visible, #khungTha.keo { border-color:var(--vang); background:rgba(255,214,133,.12); }
+  #xemTruoc { width:130px; height:130px; }
+  .tuyChon { display:flex; gap:18px; flex-wrap:wrap; align-items:center; font-size:14px; }
+  .tuyChon label { cursor:pointer; }
+  input[type=checkbox] { accent-color:#ffd685; }
+  #loiNV { color:#ffab91; font-size:13px; min-height:18px; }
+</style>
+</head>
+<body>
+<div id="khung">
+  <canvas id="game"></canvas>
+  <div class="thanh">
+    <span class="the">🔴 Đã câu: <b id="tong">0</b></span>
+    <span class="the tienDoThe" title="Tiến độ Pokédex">
+      <span class="iconCa" aria-hidden="true">
+        <svg width="18" height="14" viewBox="0 0 24 18" fill="none"><path d="M16 9c0 3.6-3.8 6.5-8 6.5-2.5 0-4.7-.9-6.1-2.3L.5 14.8l1-5.8-1-5.8 1.4 1.6C3.3 3.4 5.5 2.5 8 2.5c4.2 0 8 2.9 8 6.5Z" fill="currentColor"/><path d="M15.2 9l6.3-4.6v9.2L15.2 9Z" fill="currentColor" opacity=".82"/><circle cx="6.2" cy="7.6" r="1.4" fill="#1a1426"/></svg>
+      </span>
+      <span class="thanhTienDo"><span class="lapDay" id="thanhBst"></span></span>
+      <b id="bst">0/100</b>
+    </span>
+    <span class="the" id="nutPha" role="button" tabindex="0" title="Đồng bộ theo giờ máy — bấm để xem thử pha khác">
+      <span id="bieuTuongPha">🌙</span>
+      <b id="tenPha">Ban đêm</b>
+      <small id="gioThuc" style="opacity:.78">--:--</small>
+    </span>
+    <button id="nutAm" title="Bật/tắt âm thanh môi trường Lo-Fi">🔇</button>
+    <span class="day"></span>
+    <button id="nutNhac">🎵 Nhạc (M)</button>
+    <button id="nutNV">Nhân vật (N)</button>
+    <button id="nutKho">Mở kho (K)</button>
+    <button id="nutTocDo">Tốc độ x1</button>
+    <button id="nutDung">Tạm dừng (Space)</button>
+  </div>
+  <div id="bang" class="bangKinh">
+    <div class="dau">
+      <h2>Kho Pokémon (100 loài)</h2>
+      <button id="nutXoa">Chơi lại từ đầu</button>
+      <button id="nutDong">Đóng (Esc)</button>
+    </div>
+    <div id="ds"></div>
+  </div>
+  <div id="bangNV" class="bangKinh">
+    <div class="dau">
+      <h2>Chọn người đi câu</h2>
+      <button id="nutDongNV">Đóng (Esc)</button>
+    </div>
+    <div id="khungTha" tabindex="0" role="button">
+      <canvas id="xemTruoc" width="260" height="260"></canvas>
+      <span><b>Thả ảnh nhân vật vào đây</b><br>hoặc bấm để chọn ảnh từ máy</span>
+    </div>
+    <input id="chonAnh" type="file" accept="image/*" hidden>
+    <div class="tuyChon">
+      <label><input type="checkbox" id="xoaNen" checked> Tự xóa nền</label>
+      <label><input type="checkbox" id="latAnh"> Lật mặt trái/phải</label>
+      <span class="day"></span>
+      <button id="nutMeo">Dùng lại mèo</button>
+    </div>
+    <div id="loiNV" aria-live="polite"></div>
+  </div>
+  <div id="hopNhac">
+    <div class="dauHopNhac">
+      <span id="tenBaiHienTai">🎵 Chưa phát</span>
+      <button id="nutThuGonNhac" title="Thu gọn / Mở video" aria-label="Thu gọn hoặc mở video">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 10h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div id="khungYT"><div id="ytPlayer"></div></div>
+    <div class="dieuKhienNhac">
+      <button id="nutBaiTruoc" title="Bài trước" aria-label="Bài trước">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M3 3h2v10H3V3Zm10.5.7v8.6L6.3 8l7.2-4.3Z"/></svg>
+      </button>
+      <button id="nutPhatDung" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8 4.5 2.8Z"/></svg>
+      </button>
+      <button id="nutBaiTiep" title="Bài tiếp" aria-label="Bài tiếp">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M11 3h2v10h-2V3ZM2.5 3.7 9.7 8l-7.2 4.3V3.7Z"/></svg>
+      </button>
+      <button id="nutTronNhanh" title="Đảo thứ tự & phát" aria-label="Đảo thứ tự và phát">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h3.2l5.6 7H14M14 4.5h-3.2L8.7 7.1M2 11.5h3.2l1.8-2.2"/><path d="M12.2 2.8 14 4.5l-1.8 1.7M12.2 9.8 14 11.5l-1.8 1.7"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="bangNhac" class="bangKinh">
+    <div class="dau">
+      <h2>Nhạc nền YouTube (Phát ngẫu nhiên)</h2>
+      <button id="nutDongNhac">Đóng (Esc)</button>
+    </div>
+    <textarea id="dsNhacInput" placeholder="Dán các link YouTube vào đây (mỗi dòng 1 link)...&#10;Ví dụ:&#10;https://www.youtube.com/watch?v=jfKfPfyJRdk&#10;https://youtu.be/5qap5aO4i9A"></textarea>
+    <div class="hangNhac">
+      <button id="nutTronPhat">🔀 Đảo thứ tự & Phát</button>
+      <button id="nutDungNhacModal">▶ Phát / Tạm dừng</button>
+      <button id="nutTiepModal">⏭ Bài tiếp</button>
+      <button id="nutXoaNhac">Xóa danh sách</button>
+    </div>
+    <div class="tuyChon">
+      <label><input type="checkbox" id="tuTronNhac" checked> Tự đảo thứ tự khi mở game</label>
+      <label><input type="checkbox" id="lapNhac" checked> Lặp lại & trộn lại khi hết list</label>
+    </div>
+    <div id="loiNhac" aria-live="polite"></div>
+    <div id="hangDoiNhac"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= CẤU HÌNH – chỉnh ở đây ================= */
+const LUON_CO_CA = false;   // false: đúng tỷ lệ 15/10/7/5/2 (còn 61% là hụt). true: lần nào cũng dính cá
+const THOI_GIAN_CHO = [2, 4.5];  // giây chờ cá cắn
+const TOC_DO_DI = 120;           // pixel / giây
+
+const HANG = {
+  uncommon:{ten:"Uncommon", tyLe:15, mau:"#9ccc7a"},
+  common:  {ten:"Common",   tyLe:10, mau:"#d9d2c0"},
+  rare:    {ten:"Rare",     tyLe:7,  mau:"#6fc3ff"},
+  legend:  {ten:"Legend",   tyLe:5,  mau:"#ffb02e"},
+  mythical:{ten:"Mythical", tyLe:2,  mau:"#ff6fd8"}
+};
+
+/* [Pokédex ID, tên] – 100 slot Pokémon, ảnh lấy từ GitHub PokeAPI/sprites */
+const DU_LIEU = {
+  uncommon:[
+    [129,"Magikarp"],[118,"Goldeen"],[60,"Poliwag"],[72,"Tentacool"],[98,"Krabby"],
+    [116,"Horsea"],[120,"Staryu"],[79,"Slowpoke"],[54,"Psyduck"],[86,"Seel"],
+    [90,"Shellder"],[170,"Chinchou"],[183,"Marill"],[194,"Wooper"],[223,"Remoraid"],
+    [339,"Barboach"],[341,"Corphish"],[349,"Feebas"],[363,"Spheal"],[370,"Luvdisc"],
+    [7,"Squirtle"],[1,"Bulbasaur"],[4,"Charmander"],[10,"Caterpie"],[16,"Pidgey"],
+    [25,"Pikachu"],[35,"Clefairy"],[37,"Vulpix"],[39,"Jigglypuff"],[52,"Meowth"],
+    [58,"Growlithe"],[63,"Abra"],[66,"Machop"],[92,"Gastly"],[104,"Cubone"]],
+  common:[
+    [119,"Seaking"],[61,"Poliwhirl"],[73,"Tentacruel"],[99,"Kingler"],[117,"Seadra"],
+    [121,"Starmie"],[80,"Slowbro"],[55,"Golduck"],[87,"Dewgong"],[91,"Cloyster"],
+    [171,"Lanturn"],[195,"Quagsire"],[222,"Corsola"],[224,"Octillery"],[226,"Mantine"],
+    [340,"Whiscash"],[342,"Crawdaunt"],[8,"Wartortle"],[2,"Ivysaur"],[5,"Charmeleon"],
+    [12,"Butterfree"],[26,"Raichu"],[132,"Ditto"],[133,"Eevee"],[258,"Mudkip"]],
+  rare:[
+    [130,"Gyarados"],[131,"Lapras"],[134,"Vaporeon"],[135,"Jolteon"],[136,"Flareon"],
+    [62,"Poliwrath"],[230,"Kingdra"],[319,"Sharpedo"],[321,"Wailord"],[350,"Milotic"],
+    [365,"Walrein"],[369,"Relicanth"],[9,"Blastoise"],[3,"Venusaur"],[6,"Charizard"],
+    [94,"Gengar"],[143,"Snorlax"],[147,"Dratini"],[393,"Piplup"],[656,"Froakie"]],
+  legend:[
+    [142,"Aerodactyl"],[148,"Dragonair"],[149,"Dragonite"],[448,"Lucario"],
+    [658,"Greninja"],[700,"Sylveon"],[144,"Articuno"],[145,"Zapdos"],
+    [146,"Moltres"],[245,"Suicune"],[483,"Dialga"],[484,"Palkia"]],
+  mythical:[
+    [150,"Mewtwo"],[151,"Mew"],[249,"Lugia"],[250,"Ho-Oh"],
+    [251,"Celebi"],[382,"Kyogre"],[384,"Rayquaza"],[493,"Arceus"]]
+};
+
+const CA = [];
+for (const h in DU_LIEU)
+  DU_LIEU[h].forEach(([dex,ten]) => CA.push({id:dex, dex, ten, hang:h}));
+
+/* Quay thưởng: chọn hạng theo tỷ lệ, rồi chọn ngẫu nhiên 1 Pokémon trong hạng */
+function quayCa() {
+  const tongTyLe = Object.values(HANG).reduce((s,h) => s + h.tyLe, 0);
+  let r = Math.random() * (LUON_CO_CA ? tongTyLe : 100);
+  for (const k in HANG) {
+    r -= HANG[k].tyLe;
+    if (r < 0) {
+      const ds = CA.filter(c => c.hang === k);
+      const chon = ds[Math.floor(Math.random() * ds.length)];
+      if (chon) anhPokemon(chon.dex);
+      return chon;
+    }
+  }
+  return null;   // hụt
+}
+
+/* ================= LƯU GAME ================= */
+const KHOA = "meo-cau-pokemon-v1";
+let kho = {};
+try { kho = JSON.parse(localStorage.getItem(KHOA)) || {}; } catch(e) {}
+function luu() { try { localStorage.setItem(KHOA, JSON.stringify(kho)); } catch(e) {} }
+
+/* ================= HÌNH ẢNH POKÉMON (GitHub PokeAPI/sprites) ================= */
+const PKM_IMG = dex => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${dex}.png`;
+const PKM_SPRITE = dex => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dex}.png`;
+const ANH_PKM = {};
+
+function elip(g,x,y,rx,ry,mau,goc=0) {
+  g.fillStyle = mau; g.beginPath(); g.ellipse(x,y,rx,ry,goc,0,7); g.fill();
+}
+function hinh(g,diem,mau) {
+  g.fillStyle = mau; g.beginPath();
+  diem.forEach((p,i) => i ? g.lineTo(p[0],p[1]) : g.moveTo(p[0],p[1]));
+  g.closePath(); g.fill();
+}
+function taoBong(img) {
+  try {
+    const cvs = document.createElement("canvas");
+    cvs.width = img.naturalWidth || 96; cvs.height = img.naturalHeight || 96;
+    const g = cvs.getContext("2d");
+    g.drawImage(img, 0, 0, cvs.width, cvs.height);
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = "#2b2417";
+    g.fillRect(0, 0, cvs.width, cvs.height);
+    return cvs;
+  } catch(e) { return null; }
+}
+function anhPokemon(dex) {
+  if (ANH_PKM[dex]) return ANH_PKM[dex];
+  const img = new Image();
+  const muc = { img, bong: null, thuFallback: false };
+  ANH_PKM[dex] = muc;
+  img.crossOrigin = "anonymous";
+  img.onload = () => { if (!muc.bong) muc.bong = taoBong(img); };
+  img.onerror = () => {
+    if (!muc.thuFallback) { muc.thuFallback = true; img.src = PKM_SPRITE(dex); }
+  };
+  img.src = PKM_IMG(dex);
+  return muc;
+}
+anhPokemon(129); // Magikarp làm bóng bơi dưới nước
+
+function vePokeball(g, x, y, r) {
+  g.save(); g.translate(x, y);
+  g.fillStyle = "#e24b3b"; g.beginPath(); g.arc(0, 0, r, Math.PI, 0); g.fill();
+  g.fillStyle = "#f4efe2"; g.beginPath(); g.arc(0, 0, r, 0, Math.PI); g.fill();
+  g.strokeStyle = "#1a140d"; g.lineWidth = Math.max(1.5, r * .16);
+  g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.moveTo(-r, 0); g.lineTo(r, 0); g.stroke();
+  elip(g, 0, 0, r * .28, r * .28, "#f4efe2");
+  g.stroke();
+  g.restore();
+}
+
+function veCa(g, ca, x, y, s, bong) {
+  g.save(); g.translate(x, y);
+  const size = 76 * s;
+  const muc = anhPokemon(ca.dex);
+  if (bong) {
+    if (muc.bong) g.drawImage(muc.bong, -size/2, -size/2, size, size);
+    else elip(g, 0, 0, 22*s, 12*s, "#2b2417");
+    g.restore();
+    return;
+  }
+  if (ca.hang === "mythical" || ca.hang === "legend") {
+    g.shadowColor = HANG[ca.hang].mau; g.shadowBlur = 14;
+  }
+  if (muc.img.complete && muc.img.naturalWidth > 0) {
+    g.drawImage(muc.img, -size/2, -size/2, size, size);
+  } else {
+    vePokeball(g, 0, 0, 18 * s);
+  }
+  g.shadowBlur = 0;
+  g.restore();
+}
+
+/* ================= CHU KỲ NGÀY / ĐÊM (DayNightCycleManager) ================= */
+const TimePhase = Object.freeze({ DAWN:"DAWN", DAY:"DAY", SUNSET:"SUNSET", NIGHT:"NIGHT" });
+
+const PHASE_CONFIG = {
+  [TimePhase.DAWN]: {
+    label:"Bình minh", icon:"🌅", bgmLabel:"Chim hót & Acoustic nhẹ",
+    skyTop:"#455a8c", skyMid1:"#a67fb2", skyMid2:"#f6b4b8", skyHorizon:"#ffe1bf",
+    hillFar:"#62587d", hillNear:"#3e3959",
+    waterTop:"#d5a3a9", waterMid:"#565a7e", waterBot:"#1e2138",
+    ground:"#27243a", groundEdge:"#f4b99d",
+    khoWall:"#302a46", khoRoof:"#1e1a2e", khoTrim:"#f3ba9a",
+    sunColor:"#ffe7c7", sunGlow:"#ffd2b5", sunY:332,
+    lightColor:"#e6f0ff", lightAlpha:0.08, lightIntensity:0.62,
+    starAlpha:0.18, fireflyAlpha:0.0, mistAlpha:0.68, lanternAlpha:0.25
+  },
+  [TimePhase.DAY]: {
+    label:"Ban ngày", icon:"☀️", bgmLabel:"Lo-Fi tươi sáng & Sóng nhẹ",
+    skyTop:"#3482c9", skyMid1:"#68b8ea", skyMid2:"#a5e4f7", skyHorizon:"#dff7ff",
+    hillFar:"#5c8aa8", hillNear:"#3b6380",
+    waterTop:"#79cbe8", waterMid:"#35769c", waterBot:"#143652",
+    ground:"#2b3944", groundEdge:"#8cd3b5",
+    khoWall:"#394756", khoRoof:"#25303d", khoTrim:"#ffd993",
+    sunColor:"#fff7bc", sunGlow:"#fff0a3", sunY:122,
+    lightColor:"#fffdf0", lightAlpha:0.05, lightIntensity:1.0,
+    starAlpha:0.0, fireflyAlpha:0.0, mistAlpha:0.16, lanternAlpha:0.0
+  },
+  [TimePhase.SUNSET]: {
+    label:"Hoàng hôn", icon:"🌇", bgmLabel:"Chill Lo-Fi & Tiếng dế",
+    skyTop:"#291d42", skyMid1:"#7a3e65", skyMid2:"#d86b56", skyHorizon:"#f7ba6e",
+    hillFar:"#5d3449", hillNear:"#361e30",
+    waterTop:"#c97754", waterMid:"#4e2a3c", waterBot:"#19101f",
+    ground:"#1d1522", groundEdge:"#f2b263",
+    khoWall:"#271d2c", khoRoof:"#17101c", khoTrim:"#f4bd6e",
+    sunColor:"#ffe29a", sunGlow:"#ffc278", sunY:300,
+    lightColor:"#ffae63", lightAlpha:0.12, lightIntensity:0.8,
+    starAlpha:0.35, fireflyAlpha:0.22, mistAlpha:0.36, lanternAlpha:0.45
+  },
+  [TimePhase.NIGHT]: {
+    label:"Ban đêm", icon:"🌙", bgmLabel:"Piano dịu & Đêm tĩnh",
+    skyTop:"#09091b", skyMid1:"#171638", skyMid2:"#2b2759", skyHorizon:"#453e76",
+    hillFar:"#25234a", hillNear:"#161530",
+    waterTop:"#3e4377", waterMid:"#1a1e3d", waterBot:"#090a19",
+    ground:"#111022", groundEdge:"#7f95d1",
+    khoWall:"#1b1933", khoRoof:"#100f22", khoTrim:"#9fb6eb",
+    sunColor:"#e8f0ff", sunGlow:"#9dbbff", sunY:148,
+    lightColor:"#6f94ff", lightAlpha:0.18, lightIntensity:0.3,
+    starAlpha:1.0, fireflyAlpha:1.0, mistAlpha:0.52, lanternAlpha:1.0
+  }
+};
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function lerpNum(a, b, t) { return a + (b - a) * t; }
+function lerpHex(hexA, hexB, t) {
+  const a = hexToRgb(hexA), b = hexToRgb(hexB);
+  const h = v => Math.round(v).toString(16).padStart(2, "0");
+  return "#" + h(lerpNum(a[0], b[0], t)) + h(lerpNum(a[1], b[1], t)) + h(lerpNum(a[2], b[2], t));
+}
+function rgbaHex(hex, alpha) {
+  const [r, g, b] = hexToRgb(hex);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+const DayNightCycleManager = {
+  TRANSITION_SECONDS: 4.0,
+  currentPhase: TimePhase.NIGHT,
+  fromPhase: TimePhase.NIGHT,
+  targetPhase: TimePhase.NIGHT,
+  transitionT: 1,
+  manualPhase: null,
+  lastCheckedHour: -1,
+  listeners: [],
+  state: { ...PHASE_CONFIG[TimePhase.NIGHT] },
+
+  getPhaseForHour(h) {
+    if (h >= 5 && h <= 7) return TimePhase.DAWN;
+    if (h >= 8 && h <= 15) return TimePhase.DAY;
+    if (h >= 16 && h <= 18) return TimePhase.SUNSET;
+    return TimePhase.NIGHT;
+  },
+  onPhaseChanged(cb) { this.listeners.push(cb); },
+  emitPhaseChanged(phase) {
+    for (const cb of this.listeners) { try { cb(phase, PHASE_CONFIG[phase]); } catch(e) {} }
+  },
+  init() {
+    const now = new Date();
+    this.lastCheckedHour = now.getHours();
+    const initial = this.getPhaseForHour(this.lastCheckedHour);
+    this.currentPhase = this.fromPhase = this.targetPhase = initial;
+    this.transitionT = 1;
+    this.state = { ...PHASE_CONFIG[initial] };
+    this.emitPhaseChanged(initial);
+    setInterval(() => this.checkSystemTime(), 60000);
+  },
+  checkSystemTime() {
+    const now = new Date();
+    const h = now.getHours();
+    if (h !== this.lastCheckedHour) {
+      this.lastCheckedHour = h;
+      if (!this.manualPhase) {
+        const next = this.getPhaseForHour(h);
+        if (next !== this.targetPhase) this.transitionTo(next);
+      }
+    }
+    capNhatDongHoUI();
+  },
+  transitionTo(newPhase) {
+    if (!PHASE_CONFIG[newPhase] || newPhase === this.targetPhase) return;
+    this.fromPhase = this.targetPhase;
+    // Snapshot current interpolated state as starting point for smooth chaining
+    PHASE_CONFIG.__snap = { ...this.state };
+    this.fromPhase = "__snap";
+    this.targetPhase = newPhase;
+    this.currentPhase = newPhase;
+    this.transitionT = 0;
+    this.emitPhaseChanged(newPhase);
+  },
+  cyclePreview() {
+    const order = [TimePhase.DAWN, TimePhase.DAY, TimePhase.SUNSET, TimePhase.NIGHT, null];
+    const idx = order.indexOf(this.manualPhase);
+    this.manualPhase = order[(idx + 1) % order.length];
+    const next = this.manualPhase || this.getPhaseForHour(new Date().getHours());
+    this.transitionTo(next);
+    capNhatDongHoUI();
+  },
+  update(dt) {
+    if (this.transitionT >= 1) return;
+    this.transitionT = Math.min(1, this.transitionT + dt / this.TRANSITION_SECONDS);
+    const k = this.transitionT * this.transitionT * (3 - 2 * this.transitionT);
+    const A = PHASE_CONFIG[this.fromPhase] || PHASE_CONFIG[this.currentPhase];
+    const B = PHASE_CONFIG[this.targetPhase];
+    for (const key in B) {
+      if (typeof B[key] === "number") this.state[key] = lerpNum(A[key], B[key], k);
+      else if (typeof B[key] === "string" && B[key].startsWith("#")) this.state[key] = lerpHex(A[key], B[key], k);
+      else this.state[key] = B[key];
+    }
+  }
+};
+
+/* Âm thanh Lo-Fi môi trường Web Audio API với crossfade mượt theo pha */
+const AmbientAudioManager = {
+  ctx: null, enabled: false, master: null, filter: null, noiseGain: null,
+  currentPhase: TimePhase.NIGHT, timer: null, step: 0,
+  CHORDS: {
+    [TimePhase.DAWN]:   [[349.23,440,523.25,659.25],[392,493.88,587.33,659.25],[329.63,392,493.88,587.33],[220,261.63,329.63,493.88]],
+    [TimePhase.DAY]:    [[261.63,329.63,392,493.88,587.33],[349.23,440,523.25,659.25],[293.66,349.23,440,523.25],[392,493.88,587.33,659.25]],
+    [TimePhase.SUNSET]: [[293.66,369.99,440,554.37],[246.94,293.66,369.99,440],[196,246.94,293.66,369.99],[220,277.18,329.63,415.3]],
+    [TimePhase.NIGHT]:  [[220,261.63,329.63,493.88],[174.61,220,261.63,329.63],[146.83,220,261.63,329.63],[164.81,220,246.94,329.63]]
+  },
+  ensureContext() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = 0;
+    this.master.connect(this.ctx.destination);
+
+    this.filter = this.ctx.createBiquadFilter();
+    this.filter.type = "lowpass";
+    this.filter.frequency.value = 680;
+    this.filter.connect(this.master);
+
+    // Sóng nước dịu (filtered noise)
+    const len = this.ctx.sampleRate * 2, buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < len; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + 0.03 * white) / 1.03;
+      lastOut = data[i];
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buf; noise.loop = true;
+    const waveFilter = this.ctx.createBiquadFilter();
+    waveFilter.type = "lowpass"; waveFilter.frequency.value = 280;
+    this.noiseGain = this.ctx.createGain();
+    this.noiseGain.gain.value = 0.07;
+    noise.connect(waveFilter); waveFilter.connect(this.noiseGain); this.noiseGain.connect(this.master);
+    noise.start();
+  },
+  toggle() {
+    this.ensureContext();
+    if (!this.ctx) return;
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    this.enabled = !this.enabled;
+    const now = this.ctx.currentTime;
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setValueAtTime(this.master.gain.value, now);
+    this.master.gain.linearRampToValueAtTime(this.enabled ? 0.2 : 0, now + 0.6);
+    if (this.enabled && !this.timer) {
+      this.playBeat();
+      this.timer = setInterval(() => this.playBeat(), 3400);
+    }
+    $("nutAm").textContent = this.enabled ? "🔊" : "🔇";
+  },
+  crossfadeTo(phase) {
+    this.currentPhase = phase;
+    if (!this.ctx || !this.enabled) return;
+    const now = this.ctx.currentTime;
+    // Crossfade mượt 3.2 giây khi chuyển pha
+    this.master.gain.cancelScheduledValues(now);
+    this.master.gain.setValueAtTime(this.master.gain.value, now);
+    this.master.gain.linearRampToValueAtTime(0.05, now + 1.4);
+    this.master.gain.linearRampToValueAtTime(0.2, now + 3.2);
+    if (this.filter) {
+      const cutoff = phase === TimePhase.DAY ? 900 : phase === TimePhase.NIGHT ? 480 : 680;
+      this.filter.frequency.linearRampToValueAtTime(cutoff, now + 3.0);
+    }
+  },
+  playBeat() {
+    if (!this.ctx || !this.enabled) return;
+    const now = this.ctx.currentTime;
+    const list = this.CHORDS[this.currentPhase] || this.CHORDS[TimePhase.NIGHT];
+    const chord = list[this.step++ % list.length];
+    chord.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = this.currentPhase === TimePhase.NIGHT ? "sine" : "triangle";
+      osc.frequency.value = freq;
+      const t0 = now + idx * 0.08;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(0.032, t0 + 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.1);
+      osc.connect(g); g.connect(this.filter);
+      osc.start(t0); osc.stop(t0 + 3.2);
+    });
+  }
+};
+
+/* ================= CẢNH & HẠT HIỆU ỨNG ================= */
+const RONG = 960, CAO = 540, MAT_NUOC = 420;
+const cv = document.getElementById("game"), c = cv.getContext("2d");
+const TL = Math.min(window.devicePixelRatio || 1, 1.5);
+cv.width = RONG*TL; cv.height = CAO*TL;
+
+/* Đường đi: kho -> đất bằng -> dốc lên mép câu (theo bản vẽ) */
+const matDat = x => x < 380 ? 380 : 380 - (Math.min(x,590)-380) / 210 * 66;
+
+const saoTroi = Array.from({length:65}, () => ({x:Math.random()*RONG, y:Math.random()*240, r:Math.random()*1.4+.4, p:Math.random()*7}));
+const caBoi = Array.from({length:5}, (_,i) => ({x:600+Math.random()*350, y:448+i*18, v:(Math.random()*18+10)*(i%2?1:-1), s:.35+Math.random()*.25}));
+const domDom = Array.from({length:28}, () => ({
+  x:40 + Math.random()*890, y:210 + Math.random()*215,
+  vx:(Math.random()-.5)*14, vy:(Math.random()-.5)*9,
+  r:1.8 + Math.random()*1.8, phase:Math.random()*6.28
+}));
+const khoiNuoc = Array.from({length:12}, (_,i) => ({
+  x:560 + i*38, y:MAT_NUOC - 4 + (i%3)*7,
+  w:75 + (i%4)*26, h:16 + (i%3)*6, v:8 + (i%3)*4, p:Math.random()*6
+}));
+
+function veCanhNen(tg) {
+  const st = DayNightCycleManager.state;
+  // 1. Soft gradient skybox
+  let gr = c.createLinearGradient(0,0,0,MAT_NUOC);
+  gr.addColorStop(0, st.skyTop); gr.addColorStop(.38, st.skyMid1);
+  gr.addColorStop(.74, st.skyMid2); gr.addColorStop(1, st.skyHorizon);
+  c.fillStyle = gr; c.fillRect(0,0,RONG,MAT_NUOC);
+
+  // 2. Sao lấp lánh (phụ thuộc starAlpha)
+  if (st.starAlpha > 0.02) {
+    c.fillStyle = "#fff1cf";
+    for (const s of saoTroi) {
+      c.globalAlpha = st.starAlpha * (.25 + .65*Math.abs(Math.sin(tg*.8+s.p)));
+      c.fillRect(s.x,s.y,s.r*1.6,s.r*1.6);
+    }
+    c.globalAlpha = 1;
+  }
+
+  // 3. Mặt trời / Mặt trăng với quầng sáng mềm
+  const celY = st.sunY;
+  const glow = c.createRadialGradient(760, celY, 10, 760, celY, 155);
+  glow.addColorStop(0, st.sunGlow); glow.addColorStop(1, "rgba(255,255,255,0)");
+  c.save(); c.globalAlpha = 0.65; c.fillStyle = glow;
+  c.fillRect(600, celY - 155, 320, 310); c.restore();
+  elip(c, 760, celY, 40, 40, st.sunColor);
+
+  // 4. Núi đồi 2 lớp
+  hinh(c,[[0,420],[0,300],[110,245],[220,320],[350,250],[480,345],[640,290],[760,360],[870,280],[960,325],[960,420]], st.hillFar);
+  hinh(c,[[0,420],[0,350],[140,300],[290,375],[430,325],[600,385],[740,350],[860,390],[960,360],[960,420]], st.hillNear);
+
+  // 5. Mặt nước + sóng phản chiếu
+  gr = c.createLinearGradient(0,MAT_NUOC,0,CAO);
+  gr.addColorStop(0, st.waterTop); gr.addColorStop(.38, st.waterMid); gr.addColorStop(1, st.waterBot);
+  c.fillStyle = gr; c.fillRect(0,MAT_NUOC,RONG,CAO-MAT_NUOC);
+
+  c.fillStyle = st.sunColor;
+  for (let i=0;i<22;i++) {
+    const y = MAT_NUOC + 3 + (i%7)*9, x = 600 + ((i*83) % 340) + Math.sin(tg*.7+i)*14;
+    c.globalAlpha = .16 + .24*Math.abs(Math.sin(tg+i));
+    c.fillRect(x, y, 14+(i%4)*8, 2);
+  }
+  c.globalAlpha = .32;
+  for (const f of caBoi) { c.save(); c.translate(f.x,f.y); if (f.v<0) c.scale(-1,1);
+    veCa(c, CA[0], 0, 0, f.s, true); c.restore(); }
+  c.globalAlpha = 1;
+
+  // 6. Mỏm đất & Nhà KHO
+  hinh(c,[[0,380],[380,380],[590,314],[580,420],[562,540],[0,540]], st.ground);
+  c.strokeStyle = st.groundEdge; c.lineWidth = 3; c.beginPath();
+  c.moveTo(0,380); c.lineTo(380,380); c.lineTo(590,314); c.lineTo(580,420); c.stroke();
+
+  c.fillStyle = st.khoWall; c.fillRect(40,288,130,92);
+  hinh(c,[[28,292],[105,236],[182,292]], st.khoRoof);
+  c.strokeStyle = st.khoTrim; c.lineWidth = 2.5; c.strokeRect(40,291,130,89);
+  c.beginPath(); c.moveTo(28,292); c.lineTo(105,236); c.lineTo(182,292); c.closePath(); c.stroke();
+  c.fillStyle = st.khoTrim; c.fillRect(122,325,34,55);
+  c.font = "800 22px Nunito, Segoe UI, sans-serif"; c.textAlign = "center"; c.fillText("KHO",85,325);
+  c.fillRect(58,338,40,24); c.fillStyle = st.khoWall; c.fillRect(77,338,2,24); c.fillRect(58,349,40,2);
+}
+
+function veKhoiNuoc() {
+  const ma = DayNightCycleManager.state.mistAlpha;
+  if (ma <= 0.02) return;
+  for (const m of khoiNuoc) {
+    const gr = c.createRadialGradient(m.x, m.y, 4, m.x, m.y, m.w);
+    gr.addColorStop(0, `rgba(235,244,255,${(0.16 * ma).toFixed(3)})`);
+    gr.addColorStop(1, "rgba(235,244,255,0)");
+    c.fillStyle = gr;
+    c.beginPath(); c.ellipse(m.x, m.y, m.w, m.h, 0, 0, Math.PI*2); c.fill();
+  }
+}
+
+function veAnhSangToanCuc() {
+  const st = DayNightCycleManager.state;
+  // Phủ ánh sáng toàn cục 2D (tối dần khi về đêm để đèn lồng & đom đóm nổi bật)
+  const dim = Math.max(0, (1 - st.lightIntensity) * 0.45);
+  if (dim > 0.01) {
+    c.fillStyle = `rgba(10,12,30,${dim.toFixed(3)})`;
+    c.fillRect(0, 0, RONG, CAO);
+  }
+  c.save();
+  c.globalCompositeOperation = "soft-light";
+  c.fillStyle = st.lightColor;
+  c.globalAlpha = st.lightAlpha * 2.1;
+  c.fillRect(0, 0, RONG, CAO);
+  c.restore();
+}
+
+function veDenKhoVaDomDom(tg) {
+  const st = DayNightCycleManager.state;
+  // Đèn lồng nhà KHO sáng lên vào ban đêm (và dịu nhẹ lúc hoàng hôn)
+  if (st.lanternAlpha > 0.02) {
+    const a = st.lanternAlpha;
+    const pulse = 0.88 + 0.12 * Math.sin(tg * 3.1);
+    const lanterns = [[46, 304], [164, 304], [78, 350]];
+    for (let i = 0; i < lanterns.length; i++) {
+      const [lx, ly] = lanterns[i];
+      const rad = i === 2 ? 46 : 64;
+      const gGlow = c.createRadialGradient(lx, ly, 2, lx, ly, rad);
+      gGlow.addColorStop(0, `rgba(255,214,120,${(0.65 * a * pulse).toFixed(3)})`);
+      gGlow.addColorStop(0.45, `rgba(255,172,82,${(0.24 * a * pulse).toFixed(3)})`);
+      gGlow.addColorStop(1, "rgba(255,172,82,0)");
+      c.fillStyle = gGlow;
+      c.beginPath(); c.arc(lx, ly, rad, 0, Math.PI * 2); c.fill();
+      if (i < 2) {
+        c.strokeStyle = "#ffd685"; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(lx, 292); c.lineTo(lx, ly - 5); c.stroke();
+        elip(c, lx, ly, 5.5, 7, `rgba(255,232,165,${a.toFixed(3)})`);
+      }
+    }
+  }
+  // Đom đóm bay lập lòe ban đêm
+  if (st.fireflyAlpha > 0.02) {
+    for (const d of domDom) {
+      const blink = 0.3 + 0.7 * Math.abs(Math.sin(tg * 2.3 + d.phase));
+      const a = st.fireflyAlpha * blink;
+      const gr = c.createRadialGradient(d.x, d.y, 0.5, d.x, d.y, d.r * 5);
+      gr.addColorStop(0, `rgba(232,255,160,${a.toFixed(3)})`);
+      gr.addColorStop(1, "rgba(232,255,160,0)");
+      c.fillStyle = gr;
+      c.beginPath(); c.arc(d.x, d.y, d.r * 5, 0, Math.PI * 2); c.fill();
+      elip(c, d.x, d.y, d.r * 0.75, d.r * 0.75, `rgba(255,250,200,${a.toFixed(3)})`);
+    }
+  }
+}
+
+/* ================= CON MÈO ================= */
+const VIEN = "#5a2a22";
+const thanMeo = new Path2D("M140 232 L174 254 L258 254 L292 232 Q300 260 300 272 L332 322 L310 324 L324 350 L290 360 Q316 400 310 428 Q298 440 290 420 L288 478 Q276 496 260 478 L254 468 L180 468 L172 482 Q154 496 146 478 L144 420 Q132 440 118 426 Q112 400 138 366 L106 366 L120 344 L96 346 L102 322 L130 280 Q132 250 140 232 Z");
+const duoiMeo = new Path2D("M155 440 Q130 446 96 434 Q90 448 108 454 Q80 450 84 462 Q96 468 106 468 Q84 478 100 482 Q130 486 155 470 Z");
+
+/* Nhân vật do người chơi thả vào (null = dùng mèo) */
+let anhNV = null, latNV = false;
+function kichThuocNV() {
+  const k = Math.min(100/anhNV.height, 120/anhNV.width);
+  return [anhNV.width*k, anhNV.height*k];
+}
+const caoNV = () => anhNV ? kichThuocNV()[1] : 90;
+
+function veNhanVat(x, y, huong, buoc, dangDi, caMang) {
+  if (!anhNV) veMeo(x, y, huong, buoc, dangDi);
+  else {
+    const [w,h] = kichThuocNV();
+    c.save();
+    c.translate(x, y - (dangDi ? Math.abs(Math.sin(buoc))*5 : Math.sin(buoc*.25)*1.2));
+    c.rotate(dangDi ? Math.sin(buoc)*.06 : 0);
+    c.scale(huong * (latNV ? -1 : 1), 1);
+    c.drawImage(anhNV, -w/2, -h, w, h);
+    c.restore();
+  }
+  if (caMang) veCa(c, caMang, x+huong*8, y-caoNV()-22+Math.sin(buoc)*3, .8, false);
+}
+
+function veMeo(x, y, huong, buoc, dangDi) {
+  c.save();
+  c.translate(x, y - (dangDi ? Math.abs(Math.sin(buoc))*5 : Math.sin(buoc*.25)*1.2));
+  c.rotate(dangDi ? Math.sin(buoc)*.06 : 0);
+  c.scale(.34*huong, .34); c.translate(-214,-488);
+  c.lineWidth = 11; c.lineJoin = c.lineCap = "round"; c.strokeStyle = VIEN;
+  c.fillStyle = "#cdb096"; c.fill(duoiMeo); c.stroke(duoiMeo);
+  c.fillStyle = "#fffdfa"; c.fill(thanMeo);
+  c.save(); c.clip(thanMeo);
+  hinh(c,[[80,220],[350,220],[350,362],[282,362],[258,305],[216,264],[188,300],[150,370],[80,372]],"#cdb096");
+  c.restore(); c.stroke(thanMeo);
+  elip(c,184,308,9,23,"#31479b"); elip(c,256,308,9,23,"#31479b");
+  c.beginPath(); c.moveTo(202,320); c.quadraticCurveTo(208,308,219,315); c.quadraticCurveTo(230,308,236,320); c.stroke();
+  /* mũ câu cá */
+  c.fillStyle = "#17120a"; c.beginPath(); c.roundRect(180,200,74,48,12); c.fill();
+  c.fillRect(160,244,114,13); c.fillStyle = "#f4c55a"; c.fillRect(180,232,74,11);
+  c.restore();
+}
+
+/* ================= LUỒNG GAME ================= */
+const CHO_CAU = 515, CUA_KHO = 190;
+const meo = {x:CUA_KHO, huong:1, buoc:0};
+let trangThai = "diRa", t = 0, thoiGianCho = 3, ca = null, thongBao = null, moi = false;
+
+function chuyen(s) {
+  trangThai = s; t = 0;
+  if (s === "cho") thoiGianCho = THOI_GIAN_CHO[0] + Math.random()*(THOI_GIAN_CHO[1]-THOI_GIAN_CHO[0]);
+}
+function noi(chu, mau, phu) { thongBao = {chu, mau, phu, con:2.4}; }
+
+function capNhat(dt) {
+  t += dt;
+  const dangDi = trangThai === "diRa" || trangThai === "veKho";
+  meo.buoc += dt * (dangDi ? 11 : 8);
+  if (thongBao && (thongBao.con -= dt) <= 0) thongBao = null;
+  for (const f of caBoi) { f.x += f.v*dt; if (f.x > 1000) f.x = 560; if (f.x < 560) f.x = 1000; }
+  for (const d of domDom) {
+    d.x += (d.vx + Math.sin(dongHo + d.phase)*5) * dt;
+    d.y += (d.vy + Math.cos(dongHo*.8 + d.phase)*4) * dt;
+    if (d.x < 30) d.x = 930; if (d.x > 930) d.x = 30;
+    if (d.y < 190) d.y = 430; if (d.y > 430) d.y = 190;
+  }
+  for (const m of khoiNuoc) {
+    m.x += m.v * dt;
+    if (m.x - m.w > RONG) m.x = 550 - m.w;
+  }
+
+  switch (trangThai) {
+    case "diRa":
+      meo.huong = 1; meo.x += TOC_DO_DI*dt;
+      if (meo.x >= CHO_CAU) { meo.x = CHO_CAU; chuyen("quang"); }
+      break;
+    case "quang": if (t > .7) chuyen("cho"); break;
+    case "cho":   if (t > thoiGianCho) chuyen("can"); break;
+    case "can":
+      if (t > .8) {
+        ca = quayCa();
+        if (ca) chuyen("keo");
+        else { noi("Pokémon chạy mất rồi...", "#c9b583", "Thả câu lại nào"); chuyen("hut"); }
+      }
+      break;
+    case "hut": if (t > 1.2) chuyen("quang"); break;
+    case "keo":
+      if (t > 1.1) {
+        moi = !kho[ca.id];
+        noi((moi ? "✨ MỚI! " : "") + ca.ten, HANG[ca.hang].mau, HANG[ca.hang].ten);
+        chuyen("khoe");
+      }
+      break;
+    case "khoe": if (t > 1.4) chuyen("veKho"); break;
+    case "veKho":
+      meo.huong = -1; meo.x -= TOC_DO_DI*dt;
+      if (meo.x <= CUA_KHO) {
+        meo.x = CUA_KHO;
+        kho[ca.id] = (kho[ca.id] || 0) + 1; ca = null;
+        luu(); capNhatSo(); if (bang.classList.contains("mo")) veKho();
+        chuyen("cat");
+      }
+      break;
+    case "cat": if (t > .9) chuyen("diRa"); break;
+  }
+}
+
+function ve(tg) {
+  c.setTransform(TL,0,0,TL,0,0);
+  veCanhNen(tg);
+  veKhoiNuoc();
+
+  const dangDi = trangThai === "diRa" || trangThai === "veKho";
+  const y = matDat(meo.x);
+  const dangCau = ["quang","cho","can","keo","hut"].includes(trangThai);
+  veNhanVat(meo.x, y, meo.huong, meo.buoc, dangDi, (trangThai==="khoe"||trangThai==="veKho") ? ca : null);
+
+  if (dangCau) {
+    const tayX = meo.x+28, tayY = y-30;
+    let dinhX = meo.x+150, dinhY = y-118;
+    let phaoX = 735, phaoY = MAT_NUOC + 2 + Math.sin(tg*2.2)*2;
+    if (trangThai === "quang") { const k = Math.min(1,t/.7); phaoX = dinhX+(phaoX-dinhX)*k; phaoY = dinhY+(phaoY-dinhY)*k*k; }
+    if (trangThai === "can") { phaoY += 6 + Math.sin(t*28)*5; dinhY += 6; }
+    if (trangThai === "keo") {
+      const k = Math.min(1,t/1.1); dinhY -= 12*Math.sin(k*3.14);
+      phaoX += (dinhX-phaoX)*k; phaoY += (dinhY+40-phaoY)*k;
+    }
+    c.lineCap = "round";
+    c.strokeStyle = "#161224"; c.lineWidth = 4; c.beginPath(); c.moveTo(tayX-8,tayY+6);
+    c.quadraticCurveTo(tayX+60,tayY-70,dinhX,dinhY); c.stroke();
+    c.strokeStyle = "#fff3d6"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(dinhX,dinhY); c.lineTo(phaoX,phaoY); c.stroke();
+    if (trangThai === "keo") veCa(c, ca, phaoX, phaoY+14, .7, false);
+    else {
+      c.globalAlpha = .3; elip(c,phaoX,phaoY,12,12,"#ffe9a0"); c.globalAlpha = 1;
+      elip(c,phaoX,phaoY,5,5,"#fff3c8");
+    }
+    if (trangThai === "can") {
+      c.fillStyle = "#ffe29a"; c.font = "800 34px Nunito, Segoe UI, sans-serif"; c.textAlign = "center";
+      c.fillText("!", meo.x, y-caoNV()-18);
+    }
+  }
+  if (trangThai === "cat") {
+    c.fillStyle = "#ffe29a"; c.font = "800 18px Nunito, Segoe UI, sans-serif"; c.textAlign = "center";
+    c.fillText("+1 vào kho", 138, 215 - t*20);
+  }
+  veAnhSangToanCuc();
+  veDenKhoVaDomDom(tg);
+  if (thongBao) {
+    c.globalAlpha = Math.min(1,thongBao.con*2);
+    c.fillStyle = "rgba(22,18,36,.74)"; c.beginPath(); c.roundRect(330,62,300,62,16); c.fill();
+    c.strokeStyle = thongBao.mau; c.lineWidth = 1.5; c.stroke();
+    c.textAlign = "center"; c.fillStyle = thongBao.mau;
+    c.font = "800 20px Nunito, Segoe UI, sans-serif"; c.fillText(thongBao.chu,480,90);
+    c.font = "600 13px Nunito, Segoe UI, sans-serif"; c.fillText(thongBao.phu,480,111);
+    c.globalAlpha = 1;
+  }
+}
+
+/* ================= GIAO DIỆN ================= */
+const $ = id => document.getElementById(id);
+const bang = $("bang");
+function capNhatSo() {
+  $("tong").textContent = Object.values(kho).reduce((a,b)=>a+b,0);
+  const daCo = Object.keys(kho).length;
+  $("bst").textContent = daCo + "/" + CA.length;
+  $("thanhBst").style.width = (daCo / CA.length * 100) + "%";
+}
+function veKho() {
+  const ds = $("ds"), cuon = ds.scrollTop; ds.textContent = "";
+  for (const k in HANG) {
+    const nhom = CA.filter(x => x.hang === k);
+    const h = document.createElement("h3");
+    h.style.color = HANG[k].mau;
+    h.textContent = `${HANG[k].ten} · tỷ lệ ${HANG[k].tyLe}% · đã có ${nhom.filter(x=>kho[x.id]).length}/${nhom.length}`;
+    const luoi = document.createElement("div"); luoi.className = "luoi";
+    for (const x of nhom) {
+      const o = document.createElement("div"); o.className = "o";
+      const anh = document.createElement("img");
+      anh.loading = "lazy"; anh.alt = kho[x.id] ? x.ten : "???";
+      anh.src = PKM_IMG(x.dex);
+      anh.onerror = () => { if (!anh.dataset.fb) { anh.dataset.fb = "1"; anh.src = PKM_SPRITE(x.dex); } };
+      if (!kho[x.id]) anh.className = "bong";
+      else if (x.hang === "legend" || x.hang === "mythical") o.style.borderColor = HANG[x.hang].mau;
+      const ten = document.createElement("b");
+      ten.textContent = `#${String(x.dex).padStart(3,"0")} ` + (kho[x.id] ? x.ten : "???");
+      const sl = document.createElement("small"); sl.textContent = kho[x.id] ? "x" + kho[x.id] : "chưa câu được";
+      o.append(anh, ten, sl); luoi.append(o);
+    }
+    ds.append(h, luoi);
+  }
+  ds.scrollTop = cuon;
+}
+function moKho(mo) { bang.classList.toggle("mo", mo); if (mo) { bangNV.classList.remove("mo"); bangNhac.classList.remove("mo"); veKho(); } }
+
+/* ================= CHỌN NHÂN VẬT ================= */
+const KHOA_NV = "meo-cau-ca-nhanvat";
+const bangNV = $("bangNV"), khungTha = $("khungTha");
+let anhGoc = null;   // ảnh vừa thả, giữ lại để bật/tắt xóa nền
+
+function moNV(mo) { bangNV.classList.toggle("mo", mo); if (mo) { bang.classList.remove("mo"); bangNhac.classList.remove("mo"); veXemTruoc(); } }
+function veXemTruoc() {
+  const g = $("xemTruoc").getContext("2d");
+  g.clearRect(0,0,260,260);
+  if (anhNV) {
+    const k = Math.min(240/anhNV.width, 240/anhNV.height), w = anhNV.width*k, h = anhNV.height*k;
+    g.save(); g.translate(130,130); if (latNV) g.scale(-1,1); g.drawImage(anhNV,-w/2,-h/2,w,h); g.restore();
+  } else {
+    /* mượn hàm vẽ mèo để xem trước */
+    c.save(); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,260,260);
+    c.translate(130,245); c.scale(2.2,2.2); veMeo(0,0,1,0,false); c.restore();
+    g.drawImage(cv,0,0,260,260,0,0,260,260);
+  }
+}
+function luuNV() {
+  try {
+    if (anhNV) localStorage.setItem(KHOA_NV, JSON.stringify({anh:anhNV.toDataURL(), lat:latNV}));
+    else localStorage.removeItem(KHOA_NV);
+  } catch(e) { $("loiNV").textContent = "Trình duyệt không cho lưu ảnh, lần sau mở game cần thả lại."; }
+}
+
+/* Cắt sát phần còn nhìn thấy */
+function catSat(cvs) {
+  const w = cvs.width, h = cvs.height, d = cvs.getContext("2d").getImageData(0,0,w,h).data;
+  let x0=w, y0=h, x1=-1, y1=-1;
+  for (let y=0;y<h;y++) for (let x=0;x<w;x++) if (d[(y*w+x)*4+3] > 20) {
+    x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y);
+  }
+  if (x1 < 0) return null;
+  const moi = document.createElement("canvas"); moi.width = x1-x0+1; moi.height = y1-y0+1;
+  moi.getContext("2d").drawImage(cvs,-x0,-y0);
+  return moi;
+}
+
+/* Xóa 1 lớp nền: loang từ mép ảnh vào, chỉ xóa khi mép gần như cùng một màu */
+function xoaLopNen(cvs) {
+  const w = cvs.width, h = cvs.height, g = cvs.getContext("2d");
+  const img = g.getImageData(0,0,w,h), d = img.data;
+  const mep = [];
+  for (let x=0;x<w;x++) mep.push(x, (h-1)*w+x);
+  for (let y=1;y<h-1;y++) mep.push(y*w, y*w+w-1);
+  const giong = (i,m) => d[i*4+3] > 20 && Math.abs(d[i*4]-m[0]) + Math.abs(d[i*4+1]-m[1]) + Math.abs(d[i*4+2]-m[2]) < 70;
+  let mauNen = null, nhieu = 0;
+  for (const i of [0, w-1, (h-1)*w, h*w-1]) {
+    if (d[i*4+3] <= 20) continue;
+    const m = [d[i*4],d[i*4+1],d[i*4+2]], n = mep.filter(j => giong(j,m)).length;
+    if (n > nhieu) { nhieu = n; mauNen = m; }
+  }
+  if (nhieu < mep.length*.45) return false;
+  const hang = mep.filter(i => giong(i,mauNen));
+  hang.forEach(i => d[i*4+3] = 0);
+  while (hang.length) {
+    const i = hang.pop(), x = i % w;
+    for (const j of [x>0?i-1:-1, x<w-1?i+1:-1, i-w, i+w])
+      if (j >= 0 && j < w*h && giong(j,mauNen)) { d[j*4+3] = 0; hang.push(j); }
+  }
+  g.putImageData(img,0,0);
+  return true;
+}
+
+function gotMep(cvs, n) {
+  if (cvs.width <= n*4 || cvs.height <= n*4) return null;
+  const moi = document.createElement("canvas"); moi.width = cvs.width-n*2; moi.height = cvs.height-n*2;
+  moi.getContext("2d").drawImage(cvs,-n,-n);
+  return moi;
+}
+
+/* Bỏ các đốm li ti còn sót (sao, bụi) */
+function boDom(cvs) {
+  const w = cvs.width, h = cvs.height, g = cvs.getContext("2d");
+  const img = g.getImageData(0,0,w,h), d = img.data, da = new Uint8Array(w*h), cum = [];
+  for (let s=0;s<w*h;s++) {
+    if (da[s] || d[s*4+3] <= 20) continue;
+    const o = [s]; da[s] = 1;
+    for (let k=0;k<o.length;k++) {
+      const i = o[k], x = i % w;
+      for (const j of [x>0?i-1:-1, x<w-1?i+1:-1, i-w, i+w])
+        if (j >= 0 && j < w*h && !da[j] && d[j*4+3] > 20) { da[j] = 1; o.push(j); }
+    }
+    cum.push(o);
+  }
+  const lon = cum.reduce((m,o) => Math.max(m,o.length), 0);
+  for (const o of cum) if (o.length < lon*.02) for (const i of o) d[i*4+3] = 0;
+  g.putImageData(img,0,0);
+}
+
+function xuLyAnh() {
+  const k = Math.min(1, 500/Math.max(anhGoc.width, anhGoc.height));
+  let cvs = document.createElement("canvas");
+  cvs.width = Math.max(1, Math.round(anhGoc.width*k)); cvs.height = Math.max(1, Math.round(anhGoc.height*k));
+  cvs.getContext("2d").drawImage(anhGoc,0,0,cvs.width,cvs.height);
+  $("loiNV").textContent = "";
+  if ($("xoaNen").checked) {
+    const goc = cvs;
+    let tam = document.createElement("canvas"); tam.width = goc.width; tam.height = goc.height;
+    tam.getContext("2d").drawImage(goc,0,0);
+    for (let lan=0; lan<3 && tam; lan++) {
+      if (!xoaLopNen(tam)) {
+        /* ảnh chụp màn hình hay có viền nhòe: gọt vài pixel mép rồi thử lại */
+        const got = lan ? gotMep(tam,4) : null;
+        if (!got || !xoaLopNen(got)) break;
+        tam = got;
+      }
+      boDom(tam); tam = catSat(tam);
+    }
+    if (tam) cvs = tam;
+    else $("loiNV").textContent = "Không tách được nền nên giữ nguyên ảnh gốc.";
+  }
+  cvs = catSat(cvs);
+  if (!cvs) { $("loiNV").textContent = "Ảnh trong suốt hoàn toàn, hãy chọn ảnh khác."; return; }
+  const k2 = Math.min(1, 240/Math.max(cvs.width, cvs.height));
+  const nho = document.createElement("canvas");
+  nho.width = Math.max(1, Math.round(cvs.width*k2)); nho.height = Math.max(1, Math.round(cvs.height*k2));
+  nho.getContext("2d").drawImage(cvs,0,0,nho.width,nho.height);
+  anhNV = nho; luuNV(); veXemTruoc();
+}
+
+function nhanTep(tep) {
+  if (!tep || !tep.type.startsWith("image/")) { $("loiNV").textContent = "Đây không phải file ảnh. Hãy dùng PNG, JPG, GIF hoặc WEBP."; return; }
+  const url = URL.createObjectURL(tep), img = new Image();
+  img.onload = () => { URL.revokeObjectURL(url); anhGoc = img; xuLyAnh(); };
+  img.onerror = () => { URL.revokeObjectURL(url); $("loiNV").textContent = "Không đọc được ảnh này, hãy thử ảnh PNG hoặc JPG."; };
+  img.src = url;
+}
+
+$("nutNV").onclick = () => moNV(!bangNV.classList.contains("mo"));
+$("nutDongNV").onclick = () => moNV(false);
+khungTha.onclick = () => $("chonAnh").click();
+khungTha.onkeydown = e => { if (e.code === "Enter") $("chonAnh").click(); };
+$("chonAnh").onchange = e => { if (e.target.files[0]) nhanTep(e.target.files[0]); e.target.value = ""; };
+$("xoaNen").onchange = () => {
+  if (anhGoc) xuLyAnh();
+  else if (anhNV) $("loiNV").textContent = "Hãy thả lại ảnh để áp dụng thay đổi này.";
+};
+$("latAnh").onchange = e => { latNV = e.target.checked; luuNV(); veXemTruoc(); };
+$("nutMeo").onclick = () => { anhNV = anhGoc = null; latNV = $("latAnh").checked = false; $("loiNV").textContent = ""; luuNV(); veXemTruoc(); };
+
+/* Thả ảnh ở bất kỳ đâu trên cửa sổ đều được */
+addEventListener("dragover", e => { e.preventDefault(); moNV(true); khungTha.classList.add("keo"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) khungTha.classList.remove("keo"); });
+addEventListener("drop", e => {
+  e.preventDefault(); khungTha.classList.remove("keo"); moNV(true); nhanTep(e.dataTransfer.files[0]);
+});
+
+try {
+  const cu = JSON.parse(localStorage.getItem(KHOA_NV));
+  if (cu) {
+    const img = new Image();
+    img.onload = () => {
+      const cvs = document.createElement("canvas"); cvs.width = img.width; cvs.height = img.height;
+      cvs.getContext("2d").drawImage(img,0,0);
+      anhNV = cvs; latNV = $("latAnh").checked = !!cu.lat;
+    };
+    img.src = cu.anh;
+  }
+} catch(e) {}
+
+let dung = false, tocDo = 1;
+function doiDung() { dung = !dung; $("nutDung").textContent = dung ? "Tiếp tục (Space)" : "Tạm dừng (Space)"; }
+$("nutKho").onclick = () => moKho(!bang.classList.contains("mo"));
+$("nutDong").onclick = () => moKho(false);
+$("nutDung").onclick = doiDung;
+$("nutTocDo").onclick = () => { tocDo = tocDo === 1 ? 2 : tocDo === 2 ? 4 : 1; $("nutTocDo").textContent = "Tốc độ x" + tocDo; };
+let choXoa = 0;
+$("nutXoa").onclick = e => {
+  if (Date.now() - choXoa < 3000) { kho = {}; luu(); capNhatSo(); veKho(); choXoa = 0; e.target.textContent = "Chơi lại từ đầu"; }
+  else { choXoa = Date.now(); e.target.textContent = "Bấm lần nữa để xóa"; setTimeout(()=>e.target.textContent="Chơi lại từ đầu",3000); }
+};
+addEventListener("keydown", e => {
+  if (e.code === "Escape") { moKho(false); moNV(false); moNhac(false); if (document.activeElement) document.activeElement.blur(); return; }
+  if (e.target && e.target.matches("textarea, input")) return;
+  if (e.code === "Space") { e.preventDefault(); if (!e.repeat) doiDung(); }
+  if (e.code === "KeyK") moKho(!bang.classList.contains("mo"));
+  if (e.code === "KeyN") moNV(!bangNV.classList.contains("mo"));
+  if (e.code === "KeyM") moNhac(!bangNhac.classList.contains("mo"));
+});
+document.querySelectorAll("button").forEach(b => b.addEventListener("click", () => b.blur()));
+
+/* ================= NHẠC NỀN YOUTUBE ================= */
+const KHOA_NHAC = "meo-cau-ca-nhac-v1";
+const bangNhac = $("bangNhac"), hopNhac = $("hopNhac"), dsNhacInput = $("dsNhacInput");
+let gocNhac = [], phatNhac = [], viTriNhac = 0, dangPhatNhac = false;
+let ytPlayer = null, ytSanSang = false, ytDangTai = false, choTuongTac = false;
+let demLoiLienTiep = 0, henChuyenBai = null;
+const tenTheoId = {};
+
+function moNhac(mo) {
+  bangNhac.classList.toggle("mo", mo);
+  if (mo) { bang.classList.remove("mo"); bangNV.classList.remove("mo"); veHangDoiNhac(); }
+}
+
+function tachIdYoutube(raw) {
+  const m = raw.match(/(?:youtu\.be\/|[?&]v=|youtube\.com\/(?:embed|shorts|live|v)\/)([A-Za-z0-9_-]{11})/)
+    || raw.match(/^([A-Za-z0-9_-]{11})$/);
+  return m ? m[1] : null;
+}
+
+function phanTichListNhac(text) {
+  const ds = [];
+  for (const token of text.split(/[\r\n\s,]+/)) {
+    const id = tachIdYoutube(token.trim());
+    if (id) ds.push({ id, url: "https://www.youtube.com/watch?v=" + id });
+  }
+  return ds;
+}
+
+function xaoTron(arr, tranhIdDau) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  if (tranhIdDau && a.length > 1 && a[0].id === tranhIdDau) {
+    const k = 1 + Math.floor(Math.random() * (a.length - 1));
+    [a[0], a[k]] = [a[k], a[0]];
+  }
+  return a;
+}
+
+function luuNhac() {
+  try {
+    localStorage.setItem(KHOA_NHAC, JSON.stringify({
+      text: dsNhacInput.value,
+      tuTron: $("tuTronNhac").checked,
+      lap: $("lapNhac").checked,
+      thuGon: hopNhac.classList.contains("thuGon")
+    }));
+  } catch(e) {}
+}
+
+function nhanHienThi(bai, i) {
+  const ten = tenTheoId[bai.id] || ("YouTube: " + bai.id);
+  return `${i + 1}. ${ten}`;
+}
+
+const SVG_PLAY = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4.5 2.8v10.4L13 8 4.5 2.8Z"/></svg>';
+const SVG_PAUSE = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M4 3h3v10H4V3Zm5 0h3v10H9V3Z"/></svg>';
+const SVG_MIN = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 10h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const SVG_EXP = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="10" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/></svg>';
+
+function capNhatGiaoDienNhac() {
+  const coNhac = phatNhac.length > 0;
+  hopNhac.classList.toggle("hien", coNhac);
+  const bai = phatNhac[viTriNhac];
+  $("tenBaiHienTai").textContent = bai ? `🎵 ${tenTheoId[bai.id] || bai.id} (${viTriNhac + 1}/${phatNhac.length})` : "🎵 Chưa có nhạc";
+  $("nutPhatDung").innerHTML = dangPhatNhac ? SVG_PAUSE : SVG_PLAY;
+  $("nutDungNhacModal").textContent = dangPhatNhac ? "⏸ Tạm dừng" : "▶ Phát nhạc";
+  $("nutNhac").textContent = coNhac ? (dangPhatNhac ? "🎵 Đang phát (M)" : "🎵 Nhạc (M)") : "🎵 Nhạc (M)";
+  veHangDoiNhac();
+}
+
+function veHangDoiNhac() {
+  const hop = $("hangDoiNhac");
+  hop.textContent = "";
+  if (!phatNhac.length) {
+    const trong = document.createElement("div");
+    trong.style.cssText = "color:#a8915c;font-size:13px;padding:12px;text-align:center";
+    trong.textContent = "Chưa có link YouTube nào. Dán link vào ô trên rồi bấm 'Đảo thứ tự & Phát'.";
+    hop.append(trong);
+    return;
+  }
+  phatNhac.forEach((bai, i) => {
+    const row = document.createElement("div");
+    row.className = "bai" + (i === viTriNhac ? " dang" : "");
+    const span = document.createElement("span");
+    span.textContent = (i === viTriNhac ? "▶ " : "") + nhanHienThi(bai, i);
+    const idTag = document.createElement("small");
+    idTag.textContent = bai.id;
+    row.append(span, idTag);
+    row.onclick = () => { demLoiLienTiep = 0; phatBaiTai(i, true); };
+    hop.append(row);
+  });
+}
+
+function taiYoutubeAPI() {
+  if (ytSanSang || ytDangTai) return;
+  if (window.YT && window.YT.Player) { khoiTaoPlayer(); return; }
+  ytDangTai = true;
+  if (location.protocol === "file:") {
+    $("loiNhac").textContent = "Lưu ý: Mở bằng file:// có thể bị YouTube chặn phát (lỗi 153). Nếu bị lỗi, hãy mở game qua localhost.";
+  }
+  window.onYouTubeIframeAPIReady = () => { ytDangTai = false; khoiTaoPlayer(); };
+  const s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  s.onerror = () => { ytDangTai = false; $("loiNhac").textContent = "Không tải được trình phát YouTube (kiểm tra kết nối mạng)."; };
+  document.head.appendChild(s);
+}
+
+function khoiTaoPlayer() {
+  if (ytPlayer) return;
+  const playerVars = { autoplay: 0, playsinline: 1, rel: 0, modestbranding: 1 };
+  if (location.protocol.startsWith("http")) playerVars.origin = location.origin;
+  ytPlayer = new YT.Player("ytPlayer", {
+    width: "100%", height: "100%",
+    videoId: phatNhac[viTriNhac] ? phatNhac[viTriNhac].id : "",
+    playerVars,
+    events: {
+      onReady: () => {
+        ytSanSang = true;
+        if (phatNhac[viTriNhac]) {
+          if (choTuongTac) ytPlayer.cueVideoById(phatNhac[viTriNhac].id);
+          else ytPlayer.loadVideoById(phatNhac[viTriNhac].id);
+        }
+      },
+      onStateChange: e => {
+        if (e.data === YT.PlayerState.PLAYING) {
+          dangPhatNhac = true; choTuongTac = false; demLoiLienTiep = 0;
+          const info = ytPlayer.getVideoData && ytPlayer.getVideoData();
+          if (info && info.video_id && info.title) tenTheoId[info.video_id] = info.title;
+          capNhatGiaoDienNhac();
+        } else if (e.data === YT.PlayerState.PAUSED) {
+          dangPhatNhac = false; capNhatGiaoDienNhac();
+        } else if (e.data === YT.PlayerState.ENDED) {
+          dangPhatNhac = false; baiTiep();
+        }
+      },
+      onError: e => {
+        dangPhatNhac = false;
+        if (e.data === 153) {
+          $("loiNhac").textContent = "YouTube báo lỗi 153 (thường do mở file:// trực tiếp). Hãy chạy qua http://localhost.";
+          capNhatGiaoDienNhac();
+          return;
+        }
+        demLoiLienTiep++;
+        if (demLoiLienTiep >= phatNhac.length) {
+          $("loiNhac").textContent = "Không phát được các video trong danh sách (lỗi mã " + e.data + ").";
+          capNhatGiaoDienNhac();
+          return;
+        }
+        $("loiNhac").textContent = "Video lỗi (mã " + e.data + "), tự chuyển bài tiếp...";
+        clearTimeout(henChuyenBai);
+        henChuyenBai = setTimeout(baiTiep, 1200);
+      }
+    }
+  });
+}
+
+function phatBaiTai(idx, tuDongPhat) {
+  if (!phatNhac.length) return;
+  clearTimeout(henChuyenBai);
+  viTriNhac = ((idx % phatNhac.length) + phatNhac.length) % phatNhac.length;
+  $("loiNhac").textContent = "";
+  choTuongTac = !tuDongPhat;
+  taiYoutubeAPI();
+  if (ytSanSang && ytPlayer) {
+    if (tuDongPhat) ytPlayer.loadVideoById(phatNhac[viTriNhac].id);
+    else ytPlayer.cueVideoById(phatNhac[viTriNhac].id);
+  }
+  capNhatGiaoDienNhac();
+}
+
+function baiTiep() {
+  if (!phatNhac.length) return;
+  if (viTriNhac + 1 >= phatNhac.length) {
+    if ($("lapNhac").checked) {
+      const idCuoi = phatNhac[viTriNhac] ? phatNhac[viTriNhac].id : null;
+      phatNhac = xaoTron(gocNhac, idCuoi);
+      phatBaiTai(0, true);
+    } else {
+      dangPhatNhac = false; capNhatGiaoDienNhac();
+    }
+  } else {
+    phatBaiTai(viTriNhac + 1, true);
+  }
+}
+
+function baiTruoc() {
+  if (!phatNhac.length) return;
+  phatBaiTai(viTriNhac - 1, true);
+}
+
+function daoVaPhat(tuDongPhat) {
+  gocNhac = phanTichListNhac(dsNhacInput.value);
+  luuNhac();
+  if (!gocNhac.length) {
+    phatNhac = []; dangPhatNhac = false;
+    $("loiNhac").textContent = "Không tìm thấy link YouTube hợp lệ nào trong danh sách.";
+    if (ytSanSang && ytPlayer) ytPlayer.stopVideo();
+    capNhatGiaoDienNhac();
+    return;
+  }
+  demLoiLienTiep = 0;
+  phatNhac = xaoTron(gocNhac);
+  phatBaiTai(0, tuDongPhat);
+}
+
+function doiPhatDungNhac() {
+  if (!phatNhac.length) { daoVaPhat(true); return; }
+  choTuongTac = false;
+  taiYoutubeAPI();
+  if (!ytSanSang || !ytPlayer) return;
+  if (dangPhatNhac) ytPlayer.pauseVideo();
+  else ytPlayer.playVideo();
+}
+
+$("nutNhac").onclick = () => moNhac(!bangNhac.classList.contains("mo"));
+$("nutDongNhac").onclick = () => moNhac(false);
+$("nutTronPhat").onclick = () => daoVaPhat(true);
+$("nutTronNhanh").onclick = () => {
+  if (!gocNhac.length) gocNhac = phanTichListNhac(dsNhacInput.value);
+  if (!gocNhac.length) { moNhac(true); return; }
+  demLoiLienTiep = 0; phatNhac = xaoTron(gocNhac); phatBaiTai(0, true);
+};
+$("nutDungNhacModal").onclick = doiPhatDungNhac;
+$("nutPhatDung").onclick = doiPhatDungNhac;
+$("nutTiepModal").onclick = () => { demLoiLienTiep = 0; baiTiep(); };
+$("nutBaiTiep").onclick = () => { demLoiLienTiep = 0; baiTiep(); };
+$("nutBaiTruoc").onclick = () => { demLoiLienTiep = 0; baiTruoc(); };
+$("nutThuGonNhac").onclick = () => {
+  hopNhac.classList.toggle("thuGon");
+  $("nutThuGonNhac").innerHTML = hopNhac.classList.contains("thuGon") ? SVG_EXP : SVG_MIN;
+  luuNhac();
+};
+$("nutXoaNhac").onclick = () => {
+  dsNhacInput.value = ""; gocNhac = []; phatNhac = []; dangPhatNhac = false;
+  $("loiNhac").textContent = "";
+  if (ytSanSang && ytPlayer) ytPlayer.stopVideo();
+  luuNhac(); capNhatGiaoDienNhac();
+};
+dsNhacInput.oninput = luuNhac;
+$("tuTronNhac").onchange = luuNhac;
+$("lapNhac").onchange = luuNhac;
+
+/* Nếu đã lưu list trước đó: khi mở game sẽ đảo lộn thứ tự và phát ngay khi người chơi tương tác */
+try {
+  const nhacCu = JSON.parse(localStorage.getItem(KHOA_NHAC));
+  if (nhacCu) {
+    dsNhacInput.value = nhacCu.text || "";
+    $("tuTronNhac").checked = nhacCu.tuTron !== false;
+    $("lapNhac").checked = nhacCu.lap !== false;
+    if (nhacCu.thuGon) { hopNhac.classList.add("thuGon"); $("nutThuGonNhac").innerHTML = SVG_EXP; }
+    gocNhac = phanTichListNhac(dsNhacInput.value);
+    if (gocNhac.length) {
+      phatNhac = $("tuTronNhac").checked ? xaoTron(gocNhac) : gocNhac.slice();
+      phatBaiTai(0, false);
+    }
+  }
+} catch(e) {}
+
+const kichHoatNhacKhiTuongTac = e => {
+  if (!choTuongTac || !phatNhac.length) return;
+  if (e.target && e.target.closest && e.target.closest("#hopNhac button, #bangNhac")) return;
+  choTuongTac = false;
+  if (ytSanSang && ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() !== 1) ytPlayer.playVideo();
+};
+addEventListener("pointerdown", kichHoatNhacKhiTuongTac, { passive: true });
+addEventListener("keydown", kichHoatNhacKhiTuongTac, { passive: true });
+cv.addEventListener("click", e => {   // bấm vào nhà kho để mở
+  const r = cv.getBoundingClientRect(), x = (e.clientX-r.left)/r.width*RONG, y = (e.clientY-r.top)/r.height*CAO;
+  if (x > 28 && x < 182 && y > 236 && y < 380) moKho(true);
+});
+
+/* Khởi tạo chu kỳ Ngày/Đêm + Event Hooks */
+function capNhatDongHoUI() {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0");
+  const cfg = PHASE_CONFIG[DayNightCycleManager.currentPhase];
+  $("bieuTuongPha").textContent = cfg.icon;
+  $("tenPha").textContent = cfg.label + (DayNightCycleManager.manualPhase ? " (Thử)" : "");
+  $("gioThuc").textContent = `${hh}:${mm}`;
+  $("nutPha").title = `${cfg.label} · ${cfg.bgmLabel} — Bấm để xem thử pha khác`;
+}
+DayNightCycleManager.onPhaseChanged((phase, cfg) => {
+  capNhatDongHoUI();
+  AmbientAudioManager.crossfadeTo(phase);
+  noi(`${cfg.icon} ${cfg.label}`, "#ffd685", cfg.bgmLabel);
+});
+DayNightCycleManager.init();
+$("nutPha").onclick = () => DayNightCycleManager.cyclePreview();
+$("nutPha").onkeydown = e => { if (e.code === "Enter") DayNightCycleManager.cyclePreview(); };
+$("nutAm").onclick = () => AmbientAudioManager.toggle();
+
+/* Vòng lặp giới hạn ~30 khung hình/giây cho nhẹ máy */
+let truoc = 0, dongHo = 0;
+function vong(now) {
+  requestAnimationFrame(vong);
+  if (now - truoc < 32) return;
+  const dt = Math.min((now - truoc)/1000, .1); truoc = now;
+  DayNightCycleManager.update(dt);
+  if (!dung) { dongHo += dt; capNhat(dt*tocDo); }
+  ve(dongHo);
+}
+capNhatSo();
+requestAnimationFrame(vong);
+</script>
+</body>
+</html>
